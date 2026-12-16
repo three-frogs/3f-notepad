@@ -1062,4 +1062,8 @@ if (desktop) {
       }
     })
   ]).catch((error) => setNotice(`无法注册窗口事件 · ${error}`, true));
+
+  invoke('initial_file')
+    .then((path) => { if (path) openFiles([path]); })
+    .catch((error) => setNotice(`读取启动文件失败 · ${error}`, true));
 }
