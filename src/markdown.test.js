@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isMarkdownPath, renderMarkdown, resolveMarkdownTarget } from './markdown.js';
+import { isMarkdownPath, renderMarkdown, resolveMarkdownTarget, sourceLanguageFromPath, highlightSource } from './markdown.js';
 
 test('renders Markdown extensions with stable heading destinations', () => {
   const source = [
@@ -57,4 +57,32 @@ test('recognizes supported extensions and resolves encoded relative paths and an
   for (const target of ['//example.com', '%2Froot', 'javascript:evil()', 'file:///a', 'x/a%3Ab', 'x%00.md']) {
     assert.equal(resolveMarkdownTarget(target), null, target);
   }
+});
+
+test('maps source file extensions to registered highlight languages', () => {
+  assert.equal(sourceLanguageFromPath('C:\\web\\index.html'), 'xml');
+  assert.equal(sourceLanguageFromPath('index.htm'), 'xml');
+  assert.equal(sourceLanguageFromPath('app.svg'), 'xml');
+  assert.equal(sourceLanguageFromPath('note.xml'), 'xml');
+  assert.equal(sourceLanguageFromPath('main.js'), 'javascript');
+  assert.equal(sourceLanguageFromPath('module.mjs'), 'javascript');
+  assert.equal(sourceLanguageFromPath('view.tsx'), 'typescript');
+  assert.equal(sourceLanguageFromPath('styles.css'), 'css');
+  assert.equal(sourceLanguageFromPath('data.json'), 'json');
+  assert.equal(sourceLanguageFromPath('build.sh'), 'bash');
+  assert.equal(sourceLanguageFromPath('config.ini'), 'ini');
+  assert.equal(sourceLanguageFromPath('main.rs'), 'rust');
+  assert.equal(sourceLanguageFromPath('query.sql'), 'sql');
+  assert.equal(sourceLanguageFromPath('app.yml'), 'yaml');
+  assert.equal(sourceLanguageFromPath('README.md'), 'markdown');
+  assert.equal(sourceLanguageFromPath('plain.txt'), null);
+  assert.equal(sourceLanguageFromPath(undefined), null);
+});
+
+test('highlights source files and escapes unknown language content', () => {
+  const html = highlightSource('<div class="x">a & b</div>', sourceLanguageFromPath('index.html'));
+  assert.ok(html.includes('hljs-tag'));
+  assert.ok(html.includes('hljs-attr'));
+  const plain = highlightSource('<b>x</b>', null);
+  assert.equal(plain, '&lt;b&gt;x&lt;/b&gt;');
 });

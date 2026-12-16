@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { confirm, open, save } from '@tauri-apps/plugin-dialog';
-import { isMarkdownPath, markdownExtensions, renderMarkdown, resolveMarkdownTarget } from './markdown.js';
+import { isMarkdownPath, markdownExtensions, renderMarkdown, resolveMarkdownTarget, sourceLanguageFromPath, highlightSource } from './markdown.js';
 import './styles.css';
 
 const appName = '3f-notepad';
@@ -200,13 +200,21 @@ function newTab(file, markdownMode = isMarkdownPath(file?.path)) {
   editor.spellcheck = false;
   editor.setAttribute('aria-label', '文本编辑区');
   editor.placeholder = '开始输入，或打开一个文件…';
+  const stage = document.createElement('div');
+  stage.className = 'editor-stage';
+  const highlight = document.createElement('pre');
+  highlight.className = 'editor-highlight';
+  highlight.setAttribute('aria-hidden', 'true');
+  const highlightCode = document.createElement('code');
+  highlight.append(highlightCode);
+  stage.append(highlight, editor);
   const gutterFrame = document.createElement('div');
   gutterFrame.className = 'gutter';
   gutterFrame.append(gutter);
   const preview = document.createElement('article');
   preview.className = 'markdown-preview';
   preview.setAttribute('aria-label', 'Markdown 预览');
-  panel.append(gutterFrame, editor, preview);
+  panel.append(gutterFrame, stage, preview);
 
   const fileText = file ? normalizedFile(file.content) : { text: '', eol: 'LF', mixed: false };
   editor.value = fileText.text;
@@ -214,7 +222,7 @@ function newTab(file, markdownMode = isMarkdownPath(file?.path)) {
     id, markdownMode, headings: [], previewTimer: 0, images: new Map(),
     path: file?.path || null, encoding: file?.encoding || 'UTF-8', eol: fileText.eol,
     savedEol: fileText.eol, savedText: fileText.text, mixed: fileText.mixed,
-    header, label, marker, switcher, close, panel, gutter, editor, preview,
+    header, label, marker, switcher, close, panel, gutter, stage, highlight, highlightCode, editor, preview,
     lineCount: 0, firstLine: 0, visibleLines: 0, viewMode: 'split'
   };
 
@@ -238,10 +246,11 @@ function newTab(file, markdownMode = isMarkdownPath(file?.path)) {
     if (copyButton) copyCodeBlock(copyButton);
   });
   editor.addEventListener('input', () => onEdit(tab));
-  editor.addEventListener('scroll', () => refreshGutter(tab));
+  editor.addEventListener('scroll', () => { syncHighlight(tab); refreshGutter(tab); });
   editor.addEventListener('select', showCursor);
   editor.addEventListener('click', showCursor);
   editor.addEventListener('keyup', showCursor);
+  refreshEditorHighlight(tab);
 
   tabs.push(tab);
   tabList.append(header);
@@ -259,6 +268,7 @@ function showMarkdownView(tab) {
   const { markdownMode, viewMode } = tab;
   tab.preview.hidden = !markdownMode || viewMode === 'edit';
   tab.editor.hidden = markdownMode && viewMode === 'preview';
+  tab.stage.hidden = tab.editor.hidden;
   tab.panel.querySelector('.gutter').hidden = tab.editor.hidden;
   get('markdown-mode').setAttribute('aria-pressed', String(markdownMode));
   get('markdown-tools').hidden = !markdownMode || tab.editor.hidden;
@@ -454,7 +464,25 @@ function onEditorLayout() {
   if (!active) return;
   active.editor.wrap = wrap ? 'soft' : 'off';
   active.panel.classList.toggle('wrapped', wrap);
+  active.stage.classList.toggle('wrapped', wrap);
   refreshGutter(active);
+  refreshEditorHighlight(active);
+}
+
+function syncHighlight(tab) {
+  if (!tab.highlight) return;
+  tab.highlight.scrollTop = tab.editor.scrollTop;
+  tab.highlight.scrollLeft = tab.editor.scrollLeft;
+}
+
+function refreshEditorHighlight(tab) {
+  if (!tab.highlightCode) return;
+  const language = sourceLanguageFromPath(tab.path);
+  let html = highlightSource(tab.editor.value, language);
+  if (tab.editor.value.endsWith('\n')) html += '<br>';
+  tab.highlightCode.innerHTML = html;
+  tab.stage.classList.toggle('wrapped', wrap);
+  syncHighlight(tab);
 }
 
 function refreshGutter(tab) {
@@ -491,6 +519,7 @@ function onEdit(tab) {
   refreshTab(tab);
   clearTimeout(tab.previewTimer);
   if (tab.markdownMode) tab.previewTimer = setTimeout(() => refreshMarkdown(tab), 120);
+  refreshEditorHighlight(tab);
   updateDocument();
   refreshSearch();
 }

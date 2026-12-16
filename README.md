@@ -34,6 +34,7 @@ npm run tauri build -- --debug --no-bundle
 - 多标签、拖拽打开多个文件、最近文件、保存与另存为。关闭有未保存修改的标签或窗口时会提示确认。
 - 撤销与重做、剪切与粘贴、查找与替换、跳转指定行、行号和字符统计。
 - 浅色与深色主题、字号缩放、自动换行。
+- 直接打开 HTML/XML、JavaScript/TypeScript、CSS、JSON、Bash、INI、Python、Rust、SQL、YAML 等源码文件时，编辑器按扩展名做语法着色；纯文本文件按原样显示。
 
 常用快捷键包括 `Ctrl+N` 新建、`Ctrl+O` 打开、`Ctrl+S` 保存、`Ctrl+Shift+S` 另存为、`Ctrl+F` 查找、`Ctrl+H` 替换和 `Ctrl+G` 转到行。`F3` 和 `Shift+F3` 在匹配项之间跳转。
 

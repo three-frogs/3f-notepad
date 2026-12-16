@@ -49,6 +49,37 @@ function resolveLanguage(requested) {
   return hljs.getLanguage(canonical) ? canonical : null;
 }
 
+// 源码文件扩展名到高亮语言的映射，用于编辑器直接打开 .html/.js/.css 等文件时着色。
+const extensionToLanguage = {
+  html: 'xml', htm: 'xml', xhtml: 'xml', svg: 'xml', xml: 'xml', xsl: 'xml',
+  rss: 'xml', atom: 'xml', plist: 'xml',
+  js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript',
+  esm: 'javascript', node: 'javascript',
+  ts: 'typescript', tsx: 'typescript',
+  css: 'css', json: 'json', jsonc: 'json',
+  sh: 'bash', bash: 'bash', zsh: 'bash',
+  ini: 'ini', conf: 'ini', cfg: 'ini',
+  py: 'python', python: 'python', rs: 'rust', sql: 'sql',
+  yaml: 'yaml', yml: 'yaml', md: 'markdown', markdown: 'markdown'
+};
+
+export function sourceLanguageFromPath(path) {
+  if (!path) return null;
+  const ext = path.split(/[\\/]/).at(-1)?.split('.').pop()?.toLowerCase();
+  if (!ext) return null;
+  const canonical = extensionToLanguage[ext];
+  return canonical && hljs.getLanguage(canonical) ? canonical : null;
+}
+
+export function highlightSource(code, language) {
+  if (!language) return escapeHtml(code);
+  try {
+    return hljs.highlight(code, { language, ignoreIllegals: true }).value;
+  } catch {
+    return escapeHtml(code);
+  }
+}
+
 const escapeHtml = (value) => value
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
