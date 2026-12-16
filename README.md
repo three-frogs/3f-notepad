@@ -24,6 +24,7 @@ npm run tauri build -- --debug --no-bundle
 在「文件 → 新建 Markdown」新建文档，或直接打开 .md、.markdown 等文件。工具栏中的 Markdown 按钮也可以为当前标签启用预览，视图下拉框可切换编辑、分栏和预览。
 
 - 支持 CommonMark 基础语法、GFM 风格的表格与对齐、任务列表、删除线和自动链接，以及脚注、带语种的代码高亮、行内和块级数学公式。
+- 代码块支持 XML/HTML、JavaScript/TypeScript、CSS、JSON、Bash、INI、Python、Rust、SQL、YAML、Markdown 等语种高亮；块首显示语种标识，可一键复制代码。
 - 可从大纲跳转标题，使用工具栏插入表格、链接、图片、引用、公式等。Ctrl+B 和 Ctrl+I 用于插入粗体、斜体。
 - 相对图片路径以已保存的文档为基准，可预览文档目录及子目录中的 PNG、JPEG、GIF 和 WebP，单张上限为 8 MiB。外部图片可点击加载。
 - 原始 HTML 作为文本显示。点击 HTTP、HTTPS 和邮件链接时由系统默认程序打开。

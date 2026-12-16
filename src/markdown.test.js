@@ -8,7 +8,10 @@ test('renders Markdown extensions with stable heading destinations', () => {
     '| A | B |', '| :---: | ---: |', '| ~~删~~ | 内容 |', '',
     '- [x] 完成', '- [ ] 待办', '', '脚注[^one]', '', '[^one]: 说明', '',
     '$x^2$', '', '$$', 'y = x^2', '$$', '',
-    '\x60\x60\x60javascript', 'const message = "<tag>";', '\x60\x60\x60', '',
+    '```javascript', 'const message = "<tag>";', '```', '',
+    '```xml', '<note id="n1">你好</note>', '```', '',
+    '```html', '<div class="card">hi</div>', '```', '',
+    '```css', 'div.card { color: #255fcb; }', '```', '',
     'https://example.com'
   ].join('\n');
   const { html, headings } = renderMarkdown(source, 'doc');
@@ -17,9 +20,20 @@ test('renders Markdown extensions with stable heading destinations', () => {
   ]);
   for (const feature of ['<table>', 'align-center', 'align-right', '<s>', 'task-list-item',
     'checked=', 'footnote-ref', 'fn-doc-', '<math', 'katex-block', 'hljs-keyword', '&lt;tag&gt;',
-    'data-target="https://example.com"']) {
+    'data-target="https://example.com"', 'code-block', 'code-block-lang', 'data-code-copy',
+    'language-xml', 'language-javascript', 'language-css', 'hljs-tag', 'hljs-attr',
+    'hljs-selector-tag', 'hljs-number']) {
     assert.ok(html.includes(feature), feature);
   }
+});
+
+test('renders unknown fenced language as escaped plaintext', () => {
+  const source = [
+    '```unknown', '<div class="x">a & b</div>', '```'
+  ].join('\n');
+  const { html } = renderMarkdown(source, 'doc');
+  assert.ok(html.includes('language-plaintext'));
+  assert.ok(html.includes('&lt;div class=&quot;x&quot;&gt;a &amp; b&lt;/div&gt;'));
 });
 
 test('escapes source HTML and suppresses automatic external navigation and image loads', () => {

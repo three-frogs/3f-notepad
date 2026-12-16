@@ -230,7 +230,12 @@ function newTab(file, markdownMode = isMarkdownPath(file?.path)) {
   close.addEventListener('click', () => closeTab(tab));
   preview.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
-    if (link) handleMarkdownLink(event, tab, link.dataset.target ?? link.getAttribute('href'));
+    if (link) {
+      handleMarkdownLink(event, tab, link.dataset.target ?? link.getAttribute('href'));
+      return;
+    }
+    const copyButton = event.target.closest('[data-code-copy]');
+    if (copyButton) copyCodeBlock(copyButton);
   });
   editor.addEventListener('input', () => onEdit(tab));
   editor.addEventListener('scroll', () => refreshGutter(tab));
@@ -320,6 +325,37 @@ function scrollToMarkdownAnchor(tab, anchor) {
   const heading = tab.headings.find((item) => item.anchor === anchor);
   const target = tab.preview.querySelector('#' + CSS.escape(heading?.id || anchor));
   target?.scrollIntoView({ block: 'start' });
+}
+
+async function copyCodeBlock(button) {
+  const block = button.closest('.code-block');
+  const code = block?.querySelector('code')?.textContent ?? '';
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    copied = true;
+  } catch {
+    const fallback = document.createElement('textarea');
+    fallback.value = code;
+    fallback.style.position = 'fixed';
+    fallback.style.opacity = '0';
+    document.body.append(fallback);
+    fallback.select();
+    copied = document.execCommand('copy');
+    fallback.remove();
+  }
+  if (copied) flashCopied(button);
+  else setNotice('复制失败，请手动选择代码复制', true);
+}
+
+function flashCopied(button) {
+  button.textContent = '已复制';
+  button.classList.add('copied');
+  clearTimeout(button._copyTimer);
+  button._copyTimer = setTimeout(() => {
+    button.textContent = '复制';
+    button.classList.remove('copied');
+  }, 1500);
 }
 
 async function handleMarkdownLink(event, tab, target) {

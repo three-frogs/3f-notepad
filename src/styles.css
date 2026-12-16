@@ -131,6 +131,14 @@ kbd { color: var(--muted); font-family: inherit; font-size: 11px; white-space: n
 .markdown-preview code { padding: .15em .35em; border-radius: 4px; background: var(--hover); font-family: 'Cascadia Mono', Consolas, monospace; font-size: .9em; }
 .markdown-preview pre { overflow: auto; margin: 1em 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 7px; background: var(--side); }
 .markdown-preview pre code { padding: 0; background: transparent; }
+.markdown-preview .code-block { overflow: hidden; margin: 1em 0; border: 1px solid var(--line); border-radius: 7px; background: var(--side); }
+.markdown-preview .code-block-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.markdown-preview .code-block-lang { color: var(--muted); font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.markdown-preview .code-block-copy { flex: none; padding: 3px 9px; border-radius: 5px; color: var(--muted); font-size: 11px; }
+.markdown-preview .code-block-copy:hover { background: var(--hover); color: var(--accent); }
+.markdown-preview .code-block-copy.copied { background: var(--accent); color: var(--on-accent); }
+.markdown-preview .code-block-pre { overflow: auto; margin: 0; padding: 14px 16px; background: transparent; }
+.markdown-preview .code-block-pre code { padding: 0; background: transparent; }
 .markdown-preview table { width: 100%; margin: 1em 0; border-collapse: collapse; }
 .markdown-preview th, .markdown-preview td { padding: 7px 10px; border: 1px solid var(--line); text-align: left; }
 .markdown-preview th { background: var(--side); }
@@ -141,17 +149,29 @@ kbd { color: var(--muted); font-family: inherit; font-size: 11px; white-space: n
 .markdown-preview .footnotes { margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--line); font-size: .9em; }
 .markdown-preview .task-list-item { list-style: none; margin-left: -1.25em; }
 .markdown-preview .katex-block { overflow: auto; text-align: center; }
-.markdown-preview .hljs-keyword, .markdown-preview .hljs-selector-tag { color: #7739a7; }
-.markdown-preview .hljs-string, .markdown-preview .hljs-attr { color: #16634a; }
-.markdown-preview .hljs-number, .markdown-preview .hljs-literal { color: #96530e; }
-.markdown-preview .hljs-title, .markdown-preview .hljs-built_in { color: var(--accent); }
-.markdown-preview .hljs-comment { color: var(--muted); }
+.markdown-preview .hljs-keyword, .markdown-preview .hljs-selector-tag,
+.markdown-preview .hljs-tag, .markdown-preview .hljs-name { color: #7739a7; }
+.markdown-preview .hljs-string, .markdown-preview .hljs-attr,
+.markdown-preview .hljs-attribute, .markdown-preview .hljs-regexp { color: #16634a; }
+.markdown-preview .hljs-number, .markdown-preview .hljs-literal,
+.markdown-preview .hljs-symbol { color: #96530e; }
+.markdown-preview .hljs-title, .markdown-preview .hljs-built_in,
+.markdown-preview .hljs-type, .markdown-preview .hljs-selector-class,
+.markdown-preview .hljs-selector-id { color: var(--accent); }
+.markdown-preview .hljs-comment, .markdown-preview .hljs-quote,
+.markdown-preview .hljs-meta { color: var(--muted); }
+.markdown-preview .hljs-params { color: var(--text); }
 [data-theme='dark'] .markdown-preview .hljs-keyword,
-[data-theme='dark'] .markdown-preview .hljs-selector-tag { color: #d2a7ff; }
+[data-theme='dark'] .markdown-preview .hljs-selector-tag,
+[data-theme='dark'] .markdown-preview .hljs-tag,
+[data-theme='dark'] .markdown-preview .hljs-name { color: #d2a7ff; }
 [data-theme='dark'] .markdown-preview .hljs-string,
-[data-theme='dark'] .markdown-preview .hljs-attr { color: #91d9bb; }
+[data-theme='dark'] .markdown-preview .hljs-attr,
+[data-theme='dark'] .markdown-preview .hljs-attribute,
+[data-theme='dark'] .markdown-preview .hljs-regexp { color: #91d9bb; }
 [data-theme='dark'] .markdown-preview .hljs-number,
-[data-theme='dark'] .markdown-preview .hljs-literal { color: #ffbf7d; }
+[data-theme='dark'] .markdown-preview .hljs-literal,
+[data-theme='dark'] .markdown-preview .hljs-symbol { color: #ffbf7d; }
 .statusbar { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-top: 1px solid var(--line); background: var(--side); color: var(--muted); font-size: 11px; }
 .status-right { display: flex; flex: none; align-items: center; gap: 9px; white-space: nowrap; }
 .statusbar button, .statusbar select { padding: 3px 4px; }

@@ -2,9 +2,58 @@ import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import taskLists from 'markdown-it-task-lists';
 import { katex } from '@mdit/plugin-katex';
-import highlight from 'highlight.js/lib/common';
+import hljs from 'highlight.js/lib/core';
+import xml from 'highlight.js/lib/languages/xml';
+import css from 'highlight.js/lib/languages/css';
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import json from 'highlight.js/lib/languages/json';
+import bash from 'highlight.js/lib/languages/bash';
+import ini from 'highlight.js/lib/languages/ini';
+import markdownLang from 'highlight.js/lib/languages/markdown';
+import python from 'highlight.js/lib/languages/python';
+import rust from 'highlight.js/lib/languages/rust';
+import sql from 'highlight.js/lib/languages/sql';
+import yaml from 'highlight.js/lib/languages/yaml';
+
+hljs.registerLanguage('xml', xml);
+hljs.registerLanguage('css', css);
+hljs.registerLanguage('javascript', javascript);
+hljs.registerLanguage('typescript', typescript);
+hljs.registerLanguage('json', json);
+hljs.registerLanguage('bash', bash);
+hljs.registerLanguage('ini', ini);
+hljs.registerLanguage('markdown', markdownLang);
+hljs.registerLanguage('python', python);
+hljs.registerLanguage('rust', rust);
+hljs.registerLanguage('sql', sql);
+hljs.registerLanguage('yaml', yaml);
 
 export const markdownExtensions = ['md', 'markdown', 'mdown', 'mkd', 'mkdn', 'mdwn', 'rmd'];
+
+// 常见缩写与高亮语言之间的映射，便于在代码块信息串中直接使用 js、html、yml 等写法。
+const languageAliases = {
+  html: 'xml', xhtml: 'xml', svg: 'xml', xsl: 'xml', rss: 'xml', atom: 'xml', plist: 'xml',
+  js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript', node: 'javascript',
+  ts: 'typescript', tsx: 'typescript',
+  sh: 'bash', shell: 'bash', zsh: 'bash',
+  yml: 'yaml',
+  conf: 'ini', cfg: 'ini',
+  md: 'markdown'
+};
+
+function resolveLanguage(requested) {
+  const normalized = (requested || '').toLowerCase();
+  if (!normalized) return null;
+  const canonical = languageAliases[normalized] || normalized;
+  return hljs.getLanguage(canonical) ? canonical : null;
+}
+
+const escapeHtml = (value) => value
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 
 export function isMarkdownPath(path) {
   const filename = path?.split(/[\\/]/).at(-1) ?? '';
@@ -14,12 +63,7 @@ export function isMarkdownPath(path) {
 
 const parser = new MarkdownIt({
   html: false,
-  linkify: true,
-  highlight(code, language) {
-    return language && highlight.getLanguage(language)
-      ? highlight.highlight(code, { language, ignoreIllegals: true }).value
-      : '';
-  }
+  linkify: true
 }).use(footnote).use(taskLists).use(katex, {
   trust: false,
   throwOnError: false,
@@ -27,6 +71,36 @@ const parser = new MarkdownIt({
   maxSize: 20,
   output: 'mathml'
 });
+
+// 自定义围栏代码块：标注语言名称，附复制按钮；未知语言按纯文本转义展示。
+parser.renderer.rules.fence = (tokens, index) => {
+  const token = tokens[index];
+  const requested = (token.info.trim().split(/\s+/)[0] || '').toLowerCase();
+  const raw = token.content.replace(/\n$/, '');
+  const canonical = resolveLanguage(requested);
+
+  let codeHtml;
+  let langClass;
+  if (canonical) {
+    const result = hljs.highlight(raw, { language: canonical, ignoreIllegals: true });
+    codeHtml = result.value;
+    langClass = result.language;
+  } else {
+    codeHtml = escapeHtml(raw);
+    langClass = 'plaintext';
+  }
+
+  const label = requested || 'text';
+  return [
+    '<div class="code-block">',
+    '<div class="code-block-header">',
+    `<span class="code-block-lang">${escapeHtml(label)}</span>`,
+    '<button type="button" class="code-block-copy" data-code-copy aria-label="复制代码块">复制</button>',
+    '</div>',
+    `<pre class="code-block-pre"><code class="hljs language-${langClass}">${codeHtml}</code></pre>`,
+    '</div>'
+  ].join('');
+};
 
 const image = parser.renderer.rules.image;
 for (const tag of ['th_open', 'td_open']) {
